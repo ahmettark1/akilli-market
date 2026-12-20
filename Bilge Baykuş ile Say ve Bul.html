@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bilge Baykuş ile Say ve Bul</title>
+<meta name="claude:search" content="Özel eğitim için etkileşimli eşleştirme oyunu. Bilge Baykuş yönerge verir; öğrenci nesneleri dokunarak sayar, rengi veya şekli bulur. Sesli yönerge, ipucu, yıldız ödülü ve öğretmen bilgi notu vardır. Sayı, renk ve şekil eşleme etkinliği gibi çalışır.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--sky1:#9fd8ff;--sky2:#e9f7ff;--hill1:#79d68c;--hill2:#4cbf6b;--card:#fff;--ink:#1c2b4a;--muted:#51627f;
+--blue:#2f6bff;--coral:#ff6b57;--sun:#ffc93c;--good:#1f9d55;--cloud:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#0e1a33;--sky2:#223a63;--hill1:#245a43;--hill2:#1b4a37;--card:#1d2c4a;--ink:#f1f6ff;--muted:#b4c4dc;--cloud:#3a5380;--good:#46d17f;color-scheme:dark}}
+:root[data-theme="dark"]{--sky1:#0e1a33;--sky2:#223a63;--hill1:#245a43;--hill2:#1b4a37;--card:#1d2c4a;--ink:#f1f6ff;--muted:#b4c4dc;--cloud:#3a5380;--good:#46d17f;color-scheme:dark}
+html{height:100%}*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:linear-gradient(var(--sky1),var(--sky2));color:var(--ink);font-family:"Lexend","Segoe UI","Trebuchet MS",Arial,sans-serif;display:flex;justify-content:center}
+.scene{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.scene i{position:absolute;display:block}
+.sun{top:6%;right:8%;width:70px;height:70px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 14px rgba(255,201,60,.3)}
+.cloud{background:var(--cloud);border-radius:40px;width:120px;height:38px;opacity:.9}
+.c1{top:12%;left:6%}.c2{top:24%;right:22%;width:90px;height:30px}
+.hill{border-radius:50%}.h1{bottom:-22vh;left:-25%;width:95%;height:44vh;background:var(--hill1)}.h2{bottom:-20vh;right:-30%;width:110%;height:40vh;background:var(--hill2)}
+main{position:relative;z-index:1;width:100%;max-width:700px;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:clamp(1.7rem,6.5vw,2.4rem);margin:0;font-weight:800;line-height:1.15}
+p{margin:0;line-height:1.5}.muted{color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+.btn{background:var(--card);border:3px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.hero{display:flex;align-items:center;gap:14px}
+.owl{font-size:clamp(3.6rem,16vw,5.2rem);line-height:1}
+.owl.hop{animation:hop .6s}
+.modes{display:flex;flex-direction:column;gap:16px}
+.mode{display:flex;align-items:center;gap:16px;width:100%;min-height:108px;padding:14px 18px;text-align:left;font-size:1.35rem;font-weight:800}
+.mode small{display:block;font-weight:400;font-size:1rem;color:var(--muted);margin-top:3px}
+.tile{flex:none;width:76px;height:76px;border-radius:22px;display:grid;place-items:center;font-size:2.6rem;border:3px solid var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.pill{min-height:56px;padding:8px 16px;font-weight:600;font-size:1.02rem;border-radius:18px}
+details{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:12px 16px;font-size:.98rem;line-height:1.55}
+summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center}
+details ul{margin:6px 0 4px;padding-left:20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.path{display:flex;gap:6px;font-size:1.7rem}.path span{opacity:.35;filter:grayscale(1)}.path .on{opacity:1;filter:none}
+.coach{display:flex;align-items:center;gap:12px;margin:14px 0}
+.bubble{flex:1;background:var(--card);border:3px solid var(--ink);border-radius:24px;padding:14px 18px;font-size:clamp(1.3rem,5.4vw,1.8rem);font-weight:800;position:relative}
+.bubble::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:12px solid var(--ink);border-left:0}
+.stage{background:var(--card);border:3px solid var(--ink);border-radius:28px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:170px;justify-content:center;box-shadow:0 6px 0 var(--ink)}
+.objs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.obj{position:relative;background:transparent;border:3px dashed transparent;border-radius:20px;font-size:clamp(2.6rem,11vw,3.6rem);line-height:1.1;padding:4px 8px;min-width:64px;min-height:64px}
+.obj.c{border-color:var(--blue);background:rgba(47,107,255,.12)}
+.obj b{position:absolute;top:-8px;right:-6px;background:var(--blue);color:#fff;border-radius:50%;width:28px;height:28px;font-size:.95rem;display:none;place-items:center}
+.obj.c b{display:grid}
+.tip{font-size:.98rem;color:var(--muted)}
+.target{width:96px;height:96px;background:#ff8a3d;border:0}
+.shp{background:#ff8a3d}.s-daire{border-radius:50%}.s-kare{border-radius:10px}
+.s-ucgen{clip-path:polygon(50% 6%,96% 92%,4% 92%)}
+.s-yildiz{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.msg{min-height:2rem;font-size:1.5rem;font-weight:800;text-align:center;color:var(--good)}
+.msg.bad{color:var(--coral)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+.choice{aspect-ratio:1;min-height:96px;display:grid;place-items:center;font-size:clamp(2.8rem,14vw,4.2rem);font-weight:800}
+.choice .sw{width:62%;aspect-ratio:1;border-radius:50%;border:3px solid var(--ink)}
+.choice .shp{width:62%;aspect-ratio:1}
+.choice.ok{background:var(--good);color:#fff;border-color:var(--good);box-shadow:0 6px 0 #146b3a}
+.choice.hint{animation:pulse .9s ease-in-out infinite;border-color:var(--coral);box-shadow:0 6px 0 var(--coral)}
+.choice.no{animation:shake .35s}
+.end{align-items:center;text-align:center;gap:14px;padding:26px 18px}
+.stars{font-size:clamp(2.2rem,10vw,3.2rem);letter-spacing:4px}
+.cf{position:fixed;top:-20px;width:12px;height:16px;border-radius:3px;z-index:9;pointer-events:none;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes hop{30%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.choice.hint,.choice.no,.owl.hop,.cf{animation:none}.cf{display:none}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i><i class="hill h1"></i><i class="hill h2"></i></div>
+<main>
+<section id="menu" class="modes">
+  <div class="hero"><div class="owl" id="owl0">🦉</div><div><h1>Merhaba!</h1><p class="muted">Ben Bilge Baykuş. Birlikte oynayalım mı?</p></div></div>
+  <button class="btn mode" data-mode="sayi"><span class="tile" style="background:#ffd9d3">🍎</span><span>Say ve bul<small>Nesneleri say, rakamı seç</small></span></button>
+  <button class="btn mode" data-mode="renk"><span class="tile" style="background:#d6e4ff">🎨</span><span>Rengi bul<small>Söylenen rengi göster</small></span></button>
+  <button class="btn mode" data-mode="sekil"><span class="tile" style="background:#fff0bd">🔺</span><span>Şekli bul<small>Söylenen şekli göster</small></span></button>
+  <div class="row">
+    <button class="btn pill" id="sndBtn" aria-pressed="true">🔊 Ses açık</button>
+    <button class="btn pill" id="voiceBtn" hidden>🗣 Ses değiştir</button>
+  </div>
+  <details><summary>Öğretmen için bilgi</summary>
+    <ul>
+      <li><b>Hedef grup:</b> hafif düzeyde zihinsel yetersizliği olan ilkokul öğrencileri.</li>
+      <li><b>Kazanımlar:</b> 1–5 arası nesneleri birebir eşleyerek sayar ve rakamı seçer; temel renkleri ayırt eder; daire, kare, üçgen ve yıldızı tanır.</li>
+      <li><b>Uyarlamalar:</b> tek yönergeli kısa sorular, görsel + işitsel + dokunsal destek, iki yanlıştan sonra doğru seçeneğin parlaması (ipucu), anında pekiştireç, süre baskısı olmaması, büyük dokunma alanları, istenildiği kadar tekrar.</li>
+    </ul>
+  </details>
+</section>
+
+<section id="game" hidden>
+  <div class="top">
+    <button class="btn pill" id="back" aria-label="Menüye dön">⬅ Geri</button>
+    <div class="path" id="path" aria-hidden="true"></div>
+    <button class="btn pill" id="say" aria-label="Soruyu tekrar dinle">🔊</button>
+  </div>
+  <div class="coach"><div class="owl" id="owl">🦉</div><div class="bubble" id="prompt"></div></div>
+  <div class="stage">
+    <div class="objs" id="objs"></div>
+    <div class="shp target" id="target" hidden></div>
+    <div class="tip" id="tip"></div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="choices" id="choices"></div>
+</section>
+
+<section id="end" class="stage end" hidden>
+  <div class="owl" style="font-size:5rem">🏆</div>
+  <h1>Aferin!</h1>
+  <div class="stars" id="stars"></div>
+  <p class="muted" id="endText"></p>
+  <button class="btn mode" id="again" style="justify-content:center;min-height:84px">🔁 Tekrar oyna</button>
+  <button class="btn mode" id="home" style="justify-content:center;min-height:84px">🏠 Menü</button>
+</section>
+</main>
+<script>
+(function(){
+var TOTAL=5,sound=true,mode=null,qi=0,wrong=0,locked=false,answer=null,ac=null,voices=[],vi=0,counted=0;
+var OBJ=[['🍎','elma'],['⭐','yıldız'],['🐟','balık'],['🎈','balon'],['🚗','araba'],['🌼','çiçek'],['🍪','kurabiye']];
+var NUM=['sıfır','bir','iki','üç','dört','beş'];
+var COLORS=[['Kırmızı','#e53935'],['Mavi','#1e6fe0'],['Sarı','#ffd400'],['Yeşil','#2e9e44'],['Turuncu','#ff8a00'],['Mor','#8e44ad']];
+var SHAPES=[['Daire','daire'],['Kare','kare'],['Üçgen','ucgen'],['Yıldız','yildiz']];
+var PRAISE=['Harika!','Aferin!','Çok güzel!','Bravo!','Süpersin!'];
+var $=function(i){return document.getElementById(i)};
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){['menu','game','end'].forEach(function(s){$(s).hidden=s!==id})}
+function low(s){return s.toLocaleLowerCase('tr')}
+
+function score(v){var n=v.name,s=0;
+  if(/natural|neural|online/i.test(n))s+=6;if(/premium|enhanced|siri/i.test(n))s+=4;
+  if(/google/i.test(n))s+=3;if(/emel|yelda|filiz|ahmet|cem/i.test(n))s+=2;return s}
+function loadVoices(){if(!('speechSynthesis' in window))return;
+  var cur=voices[vi]&&voices[vi].name;
+  voices=speechSynthesis.getVoices().filter(function(v){return /^tr/i.test(v.lang)}).sort(function(a,b){return score(b)-score(a)});
+  var k=voices.findIndex(function(v){return v.name===cur});vi=k<0?0:k;
+  $('voiceBtn').hidden=voices.length<2}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(t){if(!sound||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';
+    if(voices[vi])u.voice=voices[vi];u.rate=.82;u.pitch=1.08;speechSynthesis.speak(u)}catch(e){}}
+function tone(f){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var t=ac.currentTime;
+  f.forEach(function(q,i){var o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=q;
+    g.gain.setValueAtTime(.0001,t+i*.13);g.gain.exponentialRampToValueAtTime(.18,t+i*.13+.03);
+    g.gain.exponentialRampToValueAtTime(.0001,t+i*.13+.3);o.connect(g);g.connect(ac.destination);o.start(t+i*.13);o.stop(t+i*.13+.32)})}catch(e){}}
+function confetti(){var c=['#ff6b57','#ffc93c','#2f6bff','#1f9d55','#8e44ad'];
+  for(var i=0;i<28;i++){var d=document.createElement('span');d.className='cf';
+    d.style.left=rnd(100)+'vw';d.style.background=c[rnd(5)];d.style.animationDelay=(rnd(50)/100)+'s';
+    document.body.appendChild(d);setTimeout(function(x){x.remove()},2400,d)}}
+function hop(){var o=$('owl');o.classList.remove('hop');void o.offsetWidth;o.classList.add('hop')}
+function drawPath(){var h='';for(var i=0;i<TOTAL;i++)h+='<span class="'+(i<qi?'on':'')+'">⭐</span>';$('path').innerHTML=h}
+
+function shape(cls){var d=document.createElement('div');d.className='shp s-'+cls;return d}
+
+function nextQ(){
+  if(qi>=TOTAL){finish();return}
+  locked=false;wrong=0;counted=0;drawPath();$('owl').textContent='🦉';
+  $('msg').textContent='';$('msg').className='msg';$('tip').textContent='';
+  var objs=$('objs'),tg=$('target'),box=$('choices'),say='';objs.innerHTML='';box.innerHTML='';tg.hidden=true;objs.hidden=false;
+  if(mode==='sayi'){
+    var n=1+rnd(5),e=OBJ[rnd(OBJ.length)],set={},opts=[n];set[n]=1;
+    while(opts.length<3){var m=1+rnd(5);if(!set[m]){set[m]=1;opts.push(m)}}
+    answer=String(n);
+    for(var i=0;i<n;i++){var o=document.createElement('button');o.className='obj';o.innerHTML=e[0]+'<b></b>';
+      o.setAttribute('aria-label',e[1]);o.onclick=function(){if(this.classList.contains('c')||locked)return;
+        counted++;this.classList.add('c');this.querySelector('b').textContent=counted;speak(NUM[counted]);tone([660])};objs.appendChild(o)}
+    $('tip').textContent='Dokunarak say';
+    $('prompt').textContent='Kaç tane '+e[1]+' var?';say='Kaç tane '+e[1]+' var? Dokunarak say.';
+    shuffle(opts).forEach(function(v){var b=document.createElement('button');b.className='btn choice';b.textContent=v;
+      b.dataset.v=v;b.setAttribute('aria-label',NUM[v]);b.onclick=function(){pick(b,String(v),'Evet! '+NUM[n]+' tane '+e[1]+'.')};box.appendChild(b)});
+  }else if(mode==='renk'){
+    objs.hidden=true;var pool=shuffle(COLORS.slice()).slice(0,3),t=pool[rnd(3)];answer=t[0];
+    $('prompt').textContent=t[0]+' rengi göster';say=t[0]+' rengi göster.';
+    pool.forEach(function(c){var b=document.createElement('button');b.className='btn choice';b.dataset.v=c[0];
+      b.innerHTML='<span class="sw" style="background:'+c[1]+'"></span>';b.setAttribute('aria-label',c[0]);
+      b.onclick=function(){pick(b,c[0],'Evet! Bu '+low(c[0])+'.')};box.appendChild(b)});
+    objs.hidden=false;var sw=document.createElement('div');sw.style.cssText='font-size:3.4rem';sw.textContent='🎨';objs.appendChild(sw);
+  }else{
+    objs.hidden=true;var p2=shuffle(SHAPES.slice()).slice(0,3),s=p2[rnd(3)];answer=s[0];
+    $('prompt').textContent=s[0]+' şeklini göster';say=s[0]+' şeklini göster.';
+    p2.forEach(function(c){var b=document.createElement('button');b.className='btn choice';b.dataset.v=c[0];
+      b.appendChild(shape(c[1]));b.setAttribute('aria-label',c[0]);
+      b.onclick=function(){pick(b,c[0],'Evet! Bu '+low(c[0])+'.')};box.appendChild(b)});
+    objs.hidden=false;var q=document.createElement('div');q.style.cssText='font-size:3.4rem';q.textContent='🔎';objs.appendChild(q);
+  }
+  $('say').onclick=function(){speak(say)};speak(say);
+}
+
+function pick(btn,v,yes){
+  if(locked)return;
+  if(v===answer){locked=true;btn.classList.remove('hint');btn.classList.add('ok');
+    var p=PRAISE[rnd(PRAISE.length)];$('msg').className='msg';$('msg').textContent='⭐ '+p;$('owl').textContent='🤩';hop();
+    tone([523,659,784]);confetti();speak(p+' '+yes);qi++;drawPath();setTimeout(nextQ,2800)}
+  else{wrong++;btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');
+    $('msg').className='msg bad';$('msg').textContent='Tekrar dene';$('owl').textContent='🤔';tone([300]);speak('Hadi bir daha dene.');
+    if(wrong>=2){var all=$('choices').children;for(var i=0;i<all.length;i++)if(all[i].dataset.v===answer)all[i].classList.add('hint');
+      $('msg').textContent='Parlayana bak'}}
+}
+
+function finish(){show('end');$('stars').textContent='⭐⭐⭐⭐⭐';$('endText').textContent=TOTAL+' soruyu bitirdin.';
+  tone([523,659,784,1047]);confetti();speak('Aferin! Hepsini başardın. Seninle gurur duyuyorum.')}
+function start(m){mode=m;qi=0;show('game');nextQ()}
+
+document.querySelectorAll('[data-mode]').forEach(function(b){b.onclick=function(){start(b.dataset.mode)}});
+$('back').onclick=function(){try{speechSynthesis.cancel()}catch(e){}show('menu')};
+$('again').onclick=function(){start(mode)};
+$('home').onclick=function(){show('menu')};
+$('sndBtn').onclick=function(){sound=!sound;this.setAttribute('aria-pressed',String(sound));
+  this.textContent=sound?'🔊 Ses açık':'🔇 Ses kapalı';if(!sound){try{speechSynthesis.cancel()}catch(e){}}};
+$('voiceBtn').onclick=function(){vi=(vi+1)%voices.length;speak('Merhaba, ben Bilge Baykuş.')};
+})();
+</script>
+</body>
+</html>
